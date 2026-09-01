@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Text Structure Sort</title>
+<style>
+:root{
+  --ink:#1A1A1A; --paper:#FAF9F7; --card:#FFFFFF;
+  --green:#2E7D32; --greenlt:#C9FCAF;
+  --cause:#FF8A4C; --compare:#5BC8F5; --sequence:#FFD43B; --problem:#B69CFF; --description:#7BE495;
+  --sh:6px 6px 0 var(--ink);
+  --sh-sm:4px 4px 0 var(--ink);
+}
+*{box-sizing:border-box}
+:root{color-scheme:light}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Aptos","Segoe UI",Arial,"Helvetica Neue",Helvetica,sans-serif;font-size:17px;line-height:1.5;}
+h1,h2,h3{margin:0;font-family:"Arial Black","Helvetica Neue Black","Segoe UI Black",Arial,sans-serif;text-transform:uppercase;
+  letter-spacing:.01em;text-wrap:balance}
+button{font-family:inherit;font-size:inherit;color:var(--ink);cursor:pointer}
+
+/* ---------- chrome ---------- */
+.topbar{background:var(--green);color:#fff;padding:14px 20px;border-bottom:5px solid var(--ink);
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.topbar h1{font-size:26px;color:#fff}
+.topbar .spacer{flex:1}
+.badge{font-family:"Arial Black","Helvetica Neue Black","Segoe UI Black",Arial,sans-serif;font-size:34px;color:var(--greenlt);line-height:1}
+.wrap{max-width:1080px;margin:0 auto;padding:22px 18px 60px}
+
+.btn{background:#fff;border:3px solid var(--ink);box-shadow:var(--sh-sm);padding:12px 20px;
+  font-family:"Arial Black","Helvetica Neue Black","Segoe UI Black",Arial,sans-serif;text-transform:uppercase;font-size:15px;
+  transition:transform .06s, box-shadow .06s}
+.btn:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
+.btn.big{font-size:19px;padding:16px 30px;box-shadow:var(--sh)}
+.btn.go{background:var(--greenlt)}
+.btn.ghost{background:transparent;border-color:#fff;color:#fff;box-shadow:4px 4px 0 rgba(0,0,0,.35)}
+
+.block{background:var(--card);border:3px solid var(--ink);box-shadow:var(--sh);padding:20px}
+.tab{display:inline-block;background:var(--ink);color:#fff;font-family:"Arial Black","Helvetica Neue Black","Segoe UI Black",Arial,sans-serif;
+  text-transform:uppercase;font-size:13px;padding:6px 14px;letter-spacing:.04em}
+.tabcard{border:3px solid var(--ink);box-shadow:var(--sh);background:#fff}
+.tabcard .tab{display:block;box-shadow:none}
+.tabcard .bd{padding:16px 18px}
+
+/* ---------- start ---------- */
+.hero{background:var(--greenlt);border:4px solid var(--ink);box-shadow:var(--sh);padding:26px;margin-bottom:22px}
+.hero h2{font-size:30px;margin-bottom:8px}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:0}
+.mode{background:#fff;border:4px solid var(--ink);box-shadow:var(--sh);padding:0;text-align:left;overflow:hidden;
+  display:flex;flex-direction:column;transition:transform .06s, box-shadow .06s}
+.mode>*{width:100%}
+.mode .bd{display:block;flex:1}
+.mode .cap{background:var(--ink);color:#fff;font-family:"Arial Black","Helvetica Neue Black","Segoe UI Black",Arial,sans-serif;
+  text-transform:uppercase;padding:10px 14px;font-size:16px;display:flex;justify-content:space-between;align-items:center}
+.mode .bd{padding:16px 16px 18px}
+.mode .em{font-size:44px;line-height:1;display:block;margin-bottom:6px}
+.mode .bd > b{display:block;margin-bottom:2px}
+.mode ul{margin:8px 0 0;padding-left:20px}
+.mode li{margin-bottom:4px}
+.mode.sel{outline:7px solid var(--sequence);outline-offset:-4px}
+.mode:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+
+/* ---------- gate steps ---------- */
+.step{display:flex;gap:16px;align-items:flex-start;background:#fff;border:4px solid var(--ink);
+  box-shadow:var(--sh);padding:18px 20px;margin-bottom:18px}
+.stepnum{flex:none;width:46px;height:46px;background:var(--ink);color:var(--sequence);
+  font-family:"Arial Black","Helvetica Neue Black","Segoe UI Black",Arial,sans-serif;font-size:26px;
+  display:flex;align-items:center;justify-content:center;line-height:1}
+.stepbd{flex:1;min-width:0}
+.stepbd h3{font-size:19px;margin-bottom:2px}
+.stepbd .sub{margin:4px 0 12px;font-size:15px}
+#nameIn{font-family:inherit;font-size:20px;padding:12px 14px;border:3px solid var(--ink);
+  box-shadow:var(--sh-sm);background:#fff;color:var(--ink);width:100%;max-width:420px}
+#nameIn::placeholder{color:#777}
+.warn{background:#FFC7B8;border:3px solid var(--ink);padding:8px 12px;margin-top:10px;
+  font-size:15px;display:inline-block}
+.classrow{display:flex;gap:12px;flex-wrap:wrap}
+.classbtn{background:#fff;border:4px solid var(--ink);box-shadow:var(--sh-sm);padding:14px 22px;
+  font-family:"Arial Black","Helvetica Neue Black","Segoe UI Black",Arial,sans-serif;font-size:20px;
+  transition:transform .06s, box-shadow .06s}
+.classbtn:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.classbtn.sel{background:var(--sequence);outline:5px solid var(--ink);outline-offset:-11px}
+.whoami{font-family:"Arial Black","Helvetica Neue Black","Segoe UI Black",Arial,sans-serif;
+  text-transform:uppercase;font-size:14px;color:var(--greenlt)}
+.keygrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:14px}
+.keycell{border:3px solid var(--ink);box-shadow:var(--sh-sm);padding:12px}
+.keycell .kn{font-family:"Arial Black","Helvetica Neue Black","Segoe UI Black",Arial,sans-serif;text-transform:uppercase;font-size:14px;margin-bottom:4px}
+.keycell .kc{font-size:14px;margin-top:6px;font-style:italic}
+
+/* ---------- play ---------- */
+.pbar{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:16px}
+.pdot{width:26px;height:26px;border:3px solid var(--ink);background:#fff}
+.pdot.done{background:var(--ink)}
+.pdot.now{background:var(--sequence)}
+.cardstage{position:relative;margin-bottom:22px}
+.bigcard{background:#fff;border:4px solid var(--ink);box-shadow:8px 8px 0 var(--ink);padding:24px 26px 26px;min-height:200px;
+  display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.bigcard .num{position:absolute;top:-16px;right:16px;font-family:"Arial Black","Helvetica Neue Black","Segoe UI Black",Arial,sans-serif;
+  font-size:56px;color:var(--sequence);-webkit-text-stroke:3px var(--ink);line-height:1;z-index:2}
+.bigcard .lbl{font-family:"Arial Black","Helvetica Neue Black","Segoe UI Black",Arial,sans-serif;text-transform:uppercase;font-size:13px;
+  background:var(--ink);color:#fff;display:inline-block;padding:5px 12px;margin-bottom:14px}
+.passage{font-size:21px;line-height:1.62}
+.passage mark{background:var(--sequence);padding:0 3px;border-bottom:3px solid var(--ink);color:var(--ink)}
+.prompt{font-family:"Arial Black","Helvetica Neue Black","Segoe UI Black",Arial,sans-serif;text-transform:uppercase;font-size:15px;margin:18px 0 10px}
+.bins{display:grid;gap:14px}
+.bins.five{grid-template-columns:repeat(5,1fr)}
+.bins.three{grid-template-columns:repeat(3,1fr);max-width:760px}
+.bin{border:4px solid var(--ink);box-shadow:var(--sh);padding:0;text-align:left;overflow:hidden;background:#fff;
+  display:flex;flex-direction:column;transition:transform .06s, box-shadow .06s}
+.bin:hover{transform:translate(3px,3px);box-shadow:3px 3px 0 var(--ink)}
+.bin .bh{font-family:"Arial Black","Helvetica Neue Black","Segoe UI Black",Arial,sans-serif;text-transform:uppercase;font-size:14px;
+  padding:12px 12px;display:flex;gap:7px;align-items:center;line-height:1.2;width:100%;min-height:58px}
+.bin .bs{background:#fff;border-top:3px solid var(--ink);padding:9px 12px;font-size:14px;line-height:1.35;
+  display:block;width:100%;flex:1}
+.bin.drop{outline:6px dashed var(--ink);outline-offset:-10px}
+.hintrow{margin-top:16px;font-size:15px}
+
+/* ---------- review ---------- */
+.scorehead{background:var(--ink);color:#fff;padding:22px;box-shadow:var(--sh);margin-bottom:20px}
+.scorehead .big{font-family:"Arial Black","Helvetica Neue Black","Segoe UI Black",Arial,sans-serif;font-size:64px;line-height:1;color:var(--sequence)}
+.bars{margin-top:16px}
+.barrow{display:grid;grid-template-columns:210px 1fr 54px;gap:10px;align-items:center;margin-bottom:8px;font-size:15px}
+.track{height:22px;border:3px solid #fff;background:#333}
+.fill{height:100%}
+.rv{margin-bottom:20px;border:4px solid var(--ink);box-shadow:var(--sh);background:#fff}
+.rvh{display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:3px solid var(--ink);
+  font-family:"Arial Black","Helvetica Neue Black","Segoe UI Black",Arial,sans-serif;text-transform:uppercase;font-size:15px}
+.rvh .mk{font-size:24px}
+.rv .bd{padding:18px}
+.rv .passage{font-size:18px}
+.answers{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}
+.pill{border:3px solid var(--ink);box-shadow:var(--sh-sm);padding:8px 14px;font-size:14px;
+  font-family:"Arial Black","Helvetica Neue Black","Segoe UI Black",Arial,sans-serif;text-transform:uppercase}
+.pill small{display:block;font-family:inherit;font-weight:normal;text-transform:none;font-size:12px;letter-spacing:0}
+.note{border-left:10px solid var(--ink);background:#F2F1EE;padding:14px 16px;margin-top:12px;font-size:16px}
+.note b{background:var(--sequence);padding:0 3px}
+.note .nh{font-family:"Arial Black","Helvetica Neue Black","Segoe UI Black",Arial,sans-serif;text-transform:uppercase;font-size:12px;margin-bottom:6px;display:block}
+.trapflag{background:#FFE08A;border:3px solid var(--ink);padding:10px 14px;margin-top:12px;font-size:15px}
+.nextsteps{background:var(--greenlt);border:4px solid var(--ink);box-shadow:var(--sh);padding:20px;margin-bottom:24px}
+.nextsteps h3{font-size:18px;margin-bottom:10px}
+.nextsteps li{margin-bottom:8px}
+
+/* ---------- help ---------- */
+.overlay{position:fixed;inset:0;background:rgba(26,26,26,.72);display:none;z-index:50;overflow:auto;padding:30px 16px}
+.overlay.on{display:block}
+.sheet{max-width:860px;margin:0 auto;background:var(--paper);border:5px solid var(--ink);box-shadow:10px 10px 0 rgba(0,0,0,.4);padding:24px}
+.hide{display:none}
+a:focus-visible,button:focus-visible{outline:5px solid #0B4F87;outline-offset:3px}
+.scorehead .big{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.dragging{opacity:.55}
+@media (max-width:860px){
+  .modes{grid-template-columns:1fr}
+  .step{flex-direction:column;gap:10px}
+  .bins.five,.bins.three{grid-template-columns:repeat(2,1fr)}
+  .barrow{grid-template-columns:130px 1fr 44px;font-size:13px}
+  .passage{font-size:19px}
+}
+</style>
+
+</head>
+<body>
+<div class="topbar">
+  <span style="font-size:30px">🗂️</span>
+  <h1>Text Structure Sort</h1>
+  <span class="spacer"></span>
+  <span id="modeTag" class="badge hide" style="font-size:16px;font-family:'Arial Black',Arial,sans-serif;text-transform:uppercase"></span>
+  <button class="btn ghost" id="helpBtn">📋 Structure Key</button>
+  <button class="btn ghost hide" id="quitBtn">↩ Start Over</button>
+</div>
+
+<div class="wrap">
+
+<!-- ================= START ================= -->
+<section id="scStart">
+  <div class="hero">
+    <h2>🃏 One card at a time</h2>
+    <p style="font-size:19px;margin:0">You will read fifteen short non-fiction passages. For each one, decide <b>how the writer organized the information</b> and drop the card into that bin. You will not be told if you are right until the end. When the round finishes, you get every card back with an explanation.</p>
+  </div>
+
+  <div class="step">
+    <span class="stepnum">1</span>
+    <div class="stepbd">
+      <h3>✍️ Type your name</h3>
+      <p class="sub">Use the name your teacher knows you by, spelled the same way every time.</p>
+      <input id="nameIn" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="First name and last initial">
+      <div class="warn hide" id="nameWarn">Please type your name before you start.</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <span class="stepnum">2</span>
+    <div class="stepbd">
+      <h3>🏫 Choose your class</h3>
+      <p class="sub">Tap your homeroom.</p>
+      <div class="classrow" id="classRow"></div>
+    </div>
+  </div>
+
+  <div class="step">
+    <span class="stepnum">3</span>
+    <div class="stepbd">
+      <h3>🎚️ Choose your mode</h3>
+      <p class="sub">Every mode uses all five structures. What changes is how much help you get.</p>
+      <div class="modes" id="modeBox">
+        <button class="mode" data-m="e">
+          <span class="cap">Easy <span>🌱</span></span>
+          <span class="bd">
+            <span class="em">🔦</span>
+            <b>Clue words are highlighted for you.</b>
+            <ul><li>Only <b>3</b> bins on screen</li><li>Short passages</li><li>Clue words marked in yellow</li></ul>
+          </span>
+        </button>
+        <button class="mode" data-m="m">
+          <span class="cap">Medium <span>🔥</span></span>
+          <span class="bd">
+            <span class="em">🧭</span>
+            <b>No highlighting. You find the clues.</b>
+            <ul><li>All <b>5</b> bins on screen</li><li>Longer passages</li><li>Real historical events</li></ul>
+          </span>
+        </button>
+        <button class="mode" data-m="h">
+          <span class="cap">Hard <span>💀</span></span>
+          <span class="bd">
+            <span class="em">🕳️</span>
+            <b>Trap cards. Clue words lie.</b>
+            <ul><li>All <b>5</b> bins on screen</li><li>Dense passages</li><li>Some cards use a clue word that points the <b>wrong</b> way</li></ul>
+          </span>
+        </button>
+      </div>
+      <p style="margin:12px 0 0">💡 <b>About the traps:</b> in hard mode, a card might say <i>because</i> and still not be cause and effect. Read the whole passage and ask what job it is doing before you look at the clue words.</p>
+    </div>
+  </div>
+
+  <p style="margin-top:20px"><button class="btn big go" id="startBtn">▶ Start the round</button></p>
+  <p style="font-size:15px">This game holds <b>125</b> different cards, twenty-five for each structure. Every round pulls a fresh set, so playing again gives you new passages.</p>
+  <p style="font-size:14px" id="logState"></p>
+</section>
+
+<!-- ================= PLAY ================= -->
+<section id="scPlay" class="hide">
+  <div class="pbar" id="pbar"></div>
+  <div class="cardstage">
+    <div class="bigcard">
+      <div class="num" id="cardNum">01</div>
+      <div class="lbl" id="cardLbl">Card 1 of 15</div>
+      <div class="passage" id="passage"></div>
+    </div>
+  </div>
+  <div class="prompt">👉 How is this passage organized? Click a bin, or drag the card into it.</div>
+  <div class="bins" id="bins"></div>
+  <div class="hintrow" id="hintrow"></div>
+</section>
+
+<!-- ================= REVIEW ================= -->
+<section id="scReview" class="hide">
+  <div class="scorehead">
+    <div style="display:flex;align-items:center;gap:22px;flex-wrap:wrap">
+      <div><div class="big" id="scoreBig">0/15</div>
+        <div style="font-family:'Arial Black',Arial,sans-serif;text-transform:uppercase;font-size:13px" id="scoreMode"></div></div>
+      <div style="flex:1;min-width:280px">
+        <div style="font-family:'Arial Black',Arial,sans-serif;text-transform:uppercase;font-size:13px;margin-bottom:8px">How you did on each structure</div>
+        <div class="bars" id="bars"></div>
+      </div>
+    </div>
+  </div>
+  <div class="nextsteps" id="nextsteps"></div>
+  <h2 style="font-size:22px;margin-bottom:12px">🔎 Every card, one at a time</h2>
+  <div id="reviewList"></div>
+  <p style="margin-top:26px">
+    <button class="btn big go" id="againBtn">🔁 Play again with new cards</button>
+    <button class="btn big" id="csvBtn">⬇ Download my results</button>
+    <button class="btn big" id="menuBtn">🏠 Back to the menu</button>
+  </p>
+</section>
+</div>
+
+<!-- ================= HELP ================= -->
+<div class="overlay" id="help">
+  <div class="sheet">
+    <h2 style="font-size:24px;margin-bottom:6px">📋 The Five Text Structures</h2>
+    <p style="margin-top:4px">A text structure is <b>the way a writer organizes information</b>. When the structure changes, the main idea changes with it, even when the topic stays the same.</p>
+    <div class="keygrid" id="keygrid"></div>
+    <div class="tabcard" style="margin-top:20px">
+      <span class="tab">⚠️ The clue word warning</span>
+      <div class="bd">Clue words help, but they do not decide. A sequence passage can use the word <i>because</i>. A description can use the word <i>first</i>. Always ask the bigger question: <b>what job is this whole passage doing?</b></div>
+    </div>
+    <p style="margin-top:20px"><button class="btn go" id="closeHelp">✅ Got it</button></p>
+  </div>
+</div>
+
+<script>
+const DECK=[{"n":1,"a":"cause","d":"e","t":"In 79 CE, Mount Vesuvius erupted near the city of Pompeii. Because of the eruption, thick ash fell on the city for many hours. As a result, roofs broke and the city was buried.","w":"The eruption is the cause. The falling ash and the broken roofs are the results it produced.","c":["Because of","As a result"]},{"n":2,"a":"cause","d":"e","t":"I forgot to charge my tablet last night. Because of that, it turned off in the middle of class. So I had to share with my partner.","w":"One forgotten action leads to a second event, which leads to a third. Each part is a result of the one before it.","c":["Because of that","So"]},{"n":3,"a":"cause","d":"e","t":"Heavy rain fell on Shanghai for three days. As a result, water covered parts of the road. Traffic slowed down because drivers could not see the lane lines.","w":"The rain is the cause. The flooded road and the slow traffic are its effects.","c":["As a result","because"]},{"n":4,"a":"cause","d":"e","t":"The class left food on their trays every day. Because of this waste, the cafeteria started serving smaller portions. Students now finish more of their lunch.","w":"The wasted food caused a change in portion size, and that change caused a second result.","c":["Because of this"]},{"n":5,"a":"cause","d":"e","t":"A student left the classroom window open during a storm. As a result, rain soaked the reading corner. The books had to dry for two days.","w":"One action caused the water damage, and the damage caused the two-day wait.","c":["As a result"]},{"n":6,"a":"cause","d":"e","t":"In 1666, a small fire started in a bakery in London. Because the houses were built of wood and stood close together, the fire spread quickly. Much of the city burned.","w":"The paragraph explains why a small fire became a large one. Wooden houses standing close together is the cause.","c":["Because"]},{"n":7,"a":"cause","d":"e","t":"Our soccer team practiced passing every day for a month. Because of that practice, we made fewer mistakes in games. We won three matches in a row.","w":"Practice is the cause. Fewer mistakes and three wins are the effects.","c":["Because of that"]},{"n":8,"a":"cause","d":"e","t":"Bees carry pollen from flower to flower. Because of the bees, many plants can make seeds. If bees disappear, farmers grow less fruit.","w":"The paragraph explains what bees cause to happen, and what would happen without them.","c":["Because of","If"]},{"n":9,"a":"cause","d":"e","t":"The bus driver was stuck in traffic. As a result, our field trip started forty minutes late. We had to skip the museum gift shop.","w":"Traffic caused the late start, and the late start caused the skipped stop.","c":["As a result"]},{"n":10,"a":"cause","d":"m","t":"In 1815, Mount Tambora in Indonesia erupted. The eruption pushed ash high into the air, and the ash blocked sunlight around the world. Temperatures dropped, crops failed in Europe and North America, and 1816 became known as the year without a summer.","w":"One eruption sets off a chain: ash blocks sunlight, temperatures fall, crops fail. Each link causes the next."},{"n":11,"a":"cause","d":"m","t":"Rats and fleas traveled on trading ships in the 1340s. The fleas carried a disease that spread to people in busy port cities. So many people became sick that farms had no workers, and food prices rose sharply.","w":"The paragraph traces why food prices rose. Ships, then fleas, then illness, then empty farms."},{"n":12,"a":"cause","d":"m","t":"Cars, factories, and coal fires released smoke into the air over London. Cold, still weather trapped the smoke close to the ground in December 1952. Thousands of people became ill, and the government later passed new laws about clean air.","w":"Smoke plus trapping weather caused the illness. The new laws are named as another result, not explained as a fix."},{"n":13,"a":"cause","d":"m","t":"A large earthquake shook the seafloor near Indonesia in 2004. The sudden movement of the seafloor pushed a huge wall of water outward. Waves reached coastlines hours later and damaged towns in many countries.","w":"The paragraph explains how an earthquake produced a wave and what that wave did."},{"n":14,"a":"cause","d":"m","t":"European sailors brought new animals and plants to the Americas after 1492. Horses changed how people on the Great Plains hunted and traveled. Potatoes from the Americas became a common food in Europe and helped populations grow.","w":"One event, the exchange of plants and animals, is followed by the changes it caused on two continents."},{"n":15,"a":"cause","d":"m","t":"The printing press was invented in Europe in the 1400s. Books became cheaper because machines could copy pages faster than people could write them. More people learned to read, and new ideas spread across countries.","w":"The invention is the cause. Cheaper books, more readers, and spreading ideas are the effects."},{"n":16,"a":"cause","d":"m","t":"Sea ice near the poles reflects sunlight back into space. When the ice melts, dark ocean water takes its place and absorbs more heat. The extra heat melts even more ice.","w":"This is a loop of causes. Melting causes warming, and warming causes more melting."},{"n":17,"a":"cause","d":"m","t":"Workers dug the Grand Canal in China to connect rivers in the north and south. Grain could then travel by boat instead of by road. Cities along the canal grew larger because trade became faster and cheaper.","w":"The canal is the cause. Faster grain transport and growing cities are the effects."},{"n":18,"a":"cause","d":"h","t":"Farmers cut down the trees on the hillside first. Because the roots were gone, nothing held the soil in place. Then heavy rain fell, and the loose soil slid down onto the road.","w":"Order words appear, but each step is given as the reason for the next one. The paragraph exists to explain why the landslide happened.","x":"sequence"},{"n":19,"a":"cause","d":"h","t":"Archduke Franz Ferdinand was shot in Sarajevo in June 1914. Because countries in Europe had promised to defend their allies, one conflict pulled in many nations. Within weeks, a local event had grown into a world war.","w":"The paragraph explains why a single event in one city grew into a war involving many countries."},{"n":20,"a":"cause","d":"h","t":"A reactor at the Chernobyl power plant failed in 1986 and released radiation into the air. Because the air and soil were unsafe, every person in the nearby town had to leave within days. As a result, the streets are still empty, and trees now grow through the apartment windows.","w":"The empty streets and the trees are described, but they are given as results. The reactor failure is the cause the paragraph is built around.","x":"description"},{"n":21,"a":"cause","d":"h","t":"In 1883, the volcano Krakatoa exploded with a sound heard thousands of kilometers away. Ash filled the sky and lowered temperatures for months. Sunsets around the world turned red for more than a year, and some painters recorded those skies in their work.","w":"One explosion produced a series of results: lower temperatures, red sunsets, and even changes in paintings."},{"n":22,"a":"cause","d":"h","t":"Cities near the ocean flood more often than they did fifty years ago. Warmer water takes up more space, and melting ice adds more water to the sea. Because sea level is higher, an ordinary storm now pushes water into streets that used to stay dry.","w":"A difficulty is named, but nobody in the text fixes it. The paragraph explains why the flooding happens.","x":"problem"},{"n":23,"a":"cause","d":"h","t":"Giant panda numbers fell as forests in China were cleared for farms and roads. Pandas eat mostly bamboo, so when bamboo forests were cut into small pieces, pandas could not find enough food or find each other. Their population dropped for many years.","w":"Clearing the forest is the cause. Less food, separated pandas, and falling numbers are the effects."},{"n":24,"a":"cause","d":"h","t":"Smallpox and other diseases arrived in the Americas with European ships. People living there had never met these diseases, so their bodies had no defense. Entire communities were lost, which changed who held power across two continents.","w":"The paragraph explains why the diseases spread so far and what that spread caused."},{"n":25,"a":"cause","d":"h","t":"Roman concrete was different from modern concrete because it contained volcanic ash. When seawater soaked into the ash, new crystals grew inside the concrete. As a result, Roman harbor walls became stronger over time instead of crumbling.","w":"It opens with a difference, but the paragraph then explains why Roman harbor walls last. The comparison is only the starting point.","x":"compare"},{"n":26,"a":"compare","d":"e","t":"Both the Great Wall of China and the walls of ancient Rome were built for defense. The Great Wall stretches for thousands of kilometers across mountains. Roman walls were shorter and usually circled one city.","w":"Two subjects, one shared purpose, then a clear difference in size and shape.","c":["Both"]},{"n":27,"a":"compare","d":"e","t":"Recess and lunch are both breaks in the school day. At recess we move and play outside. At lunch we sit down and eat.","w":"Two parts of the day are held side by side. What is alike comes first, then what is different.","c":["both","At recess","At lunch"]},{"n":28,"a":"compare","d":"e","t":"Cats and dogs are both common pets. Dogs usually need walks outside every day. Cats can stay indoors and clean themselves.","w":"Two animals, one likeness, then one difference in how they are cared for.","c":["both","usually","can"]},{"n":29,"a":"compare","d":"e","t":"A bicycle and a scooter both help you travel short distances. A bicycle has pedals and a seat. A scooter is smaller and you stand on it.","w":"Two objects with the same job, described one after the other to show what makes each different.","c":["both"]},{"n":30,"a":"compare","d":"e","t":"Shanghai and Beijing are both large cities in China. Shanghai sits on the coast and grew as a port. Beijing is inland and has been a capital city for centuries.","w":"Two cities are set beside each other. Both are large; their locations and histories differ.","c":["both"]},{"n":31,"a":"compare","d":"e","t":"Summer holiday and winter holiday are both long breaks. Summer holiday lasts about two months. Winter holiday is shorter but includes Lunar New Year.","w":"Two holidays are matched up so you can see the difference in length and content.","c":["both","but"]},{"n":32,"a":"compare","d":"e","t":"Paper books and tablets both let you read stories. A paper book never needs charging. A tablet can hold hundreds of books at once.","w":"Two ways of reading are compared by what each one can and cannot do.","c":["both","never","can"]},{"n":33,"a":"compare","d":"e","t":"The metro and the bus both carry people across the city. The metro runs underground and is not slowed by traffic. The bus travels on the street and stops closer to your door.","w":"Two forms of transport with the same purpose, separated by an advantage each one has.","c":["both"]},{"n":34,"a":"compare","d":"e","t":"Rain and snow are both water falling from clouds. Rain falls as liquid drops. Snow falls as frozen crystals when the air is cold enough.","w":"Two forms of the same thing. The likeness is stated, then the difference in state.","c":["both"]},{"n":35,"a":"compare","d":"m","t":"The Titanic and the Hindenburg were both built to carry passengers in comfort, and both were praised as the most modern machines of their time. The Titanic crossed the ocean by sea in 1912. The Hindenburg crossed the sky in the 1930s.","w":"Two famous vehicles are matched on purpose and reputation, then separated by where and when they traveled."},{"n":36,"a":"compare","d":"m","t":"Ancient Egypt and ancient China both built enormous tombs for their rulers. Egyptian pharaohs were buried under stone pyramids that rose above the desert. The first emperor of China was buried under a hill, guarded by an army of clay soldiers.","w":"Two cultures shared one practice. The paragraph shows how differently each one carried it out."},{"n":37,"a":"compare","d":"m","t":"The first airplane flight in 1903 lasted twelve seconds and traveled about thirty-six meters. The first moon landing in 1969 carried people almost four hundred thousand kilometers from Earth. Both flights were tested for years before anyone left the ground.","w":"Two flights are measured against each other, and the shared preparation is named at the end."},{"n":38,"a":"compare","d":"m","t":"Pompeii and the Great Smog of London were both disasters that arrived in the air. In Pompeii the danger was hot ash from a volcano, and it fell in a single day. In London the danger was cold smoke from coal fires, and it built up over five days.","w":"Two disasters share a category. The paragraph then contrasts what the air carried and how long it took."},{"n":39,"a":"compare","d":"m","t":"The Silk Road and modern shipping routes both move goods between Asia and Europe. Camels on the Silk Road took months and carried light, valuable items such as silk and spices. Container ships take weeks and carry heavy loads such as machines and grain.","w":"Two trade systems with the same job are compared on speed and on what they can carry."},{"n":40,"a":"compare","d":"m","t":"Volcanoes and earthquakes both happen where pieces of Earth's crust meet. A volcano releases heat and melted rock from below the surface. An earthquake releases stored pressure as the ground suddenly slips.","w":"Two natural events share a location. The paragraph separates them by what each one releases."},{"n":41,"a":"compare","d":"m","t":"The Apollo 11 crew practiced the moon landing in simulators for years before they flew. The Tham Luang rescue divers had no chance to practice in the real cave before they entered. Both teams depended on plans written by people who could not be there when it mattered.","w":"Two teams are set against each other on one point, practice, and joined on another."},{"n":42,"a":"compare","d":"m","t":"Two ancient cities sat beside water and depended on it. Venice was built on islands and used boats as streets. Ancient Alexandria was built on the coast and used a lighthouse to guide ships to its harbor.","w":"Two cities share a relationship with water, then differ in how they used it."},{"n":43,"a":"compare","d":"h","t":"The eruption of Vesuvius buried Pompeii under ash, while the eruption of Tambora affected weather around the whole world. Vesuvius destroyed one city in a single day because the ash fell close to the volcano. Tambora changed harvests on three continents because its ash reached the upper atmosphere.","w":"The word because appears twice, but the paragraph keeps switching between two volcanoes to show how far each one reached.","x":"cause"},{"n":44,"a":"compare","d":"h","t":"Two teams tried to reach the South Pole in 1911. One team used dogs and sleds, ate familiar food, and planned for delays. The other team used ponies and machines that broke down in the cold. The first team reached the pole and returned safely. The second reached it a month later and did not survive the journey home.","w":"Two expeditions with the same goal are compared on equipment, planning, and outcome."},{"n":45,"a":"compare","d":"h","t":"Before 1850, most letters between London and New York traveled by ship and took about two weeks. After the telegraph cable was finished in 1866, a message could cross in minutes. Ships still carried goods, but news no longer waited for them.","w":"Before and after look like time words, but they mark two eras being held side by side, not steps in a process.","x":"sequence"},{"n":46,"a":"compare","d":"h","t":"Two rescues caught the world's attention. In Chile in 2010, thirty-three miners waited underground for sixty-nine days while a rescue tunnel was drilled. In Thailand in 2018, twelve boys and their coach waited eighteen days while divers found a route through flooded passages. Chilean rescuers went down to the trapped group. Thai rescuers had to bring the group out through the water.","w":"Two rescues are matched line for line: how long, how many, and which direction the rescue moved."},{"n":47,"a":"compare","d":"h","t":"The Roman Colosseum and the Beijing National Stadium were both built to hold huge crowds. The Colosseum used arches of stone and could seat about fifty thousand people. The stadium in Beijing uses curved steel beams and seats about eighty thousand. Only one of the two is still used for events today.","w":"There is plenty of visual detail, but the detail is organized in matching pairs so the two buildings can be measured against each other.","x":"description"},{"n":48,"a":"compare","d":"h","t":"World War I soldiers dug long trenches and fought in nearly the same places for years. World War II moved quickly across countries because armies used tanks, trucks, and aircraft. Both wars pulled in nations from every continent.","w":"Two wars are contrasted by how much the fighting moved, then joined by how widely they spread."},{"n":49,"a":"compare","d":"h","t":"Two cities faced rising water. Amsterdam built walls, gates, and pumps to hold the sea back. Jakarta is sinking as people pump water from under the ground, and its government has begun moving the capital to a different island. One city fought the water where it stood. The other decided to move.","w":"Both cities have solutions, which is why this feels like problem and solution. The paragraph's real work is setting the two responses against each other.","x":"problem"},{"n":50,"a":"compare","d":"h","t":"Bamboo and oak both grow into strong material for building. Bamboo is a grass and can grow a meter in a single day, so a stand can be cut and regrown within five years. Oak is a tree that takes many decades to reach the same width.","w":"Two building materials share a strength, then differ sharply in how fast they can be replaced."},{"n":51,"a":"sequence","d":"e","t":"First, wash your hands. Next, put the noodles in boiling water. Then wait four minutes. Finally, pour the water out and eat.","w":"Four steps in a fixed order. Change the order and the noodles do not work.","c":["First","Next","Then","Finally"]},{"n":52,"a":"sequence","d":"e","t":"The fire drill has four steps. First, the alarm sounds. Next, we line up at the door. Then we walk down the stairs. Last, we count off outside.","w":"A routine told step by step from beginning to end.","c":["First","Next","Then","Last"]},{"n":53,"a":"sequence","d":"e","t":"In the morning I get up at six thirty. After that I eat breakfast. At seven fifteen I walk to the bus stop.","w":"A morning told in clock order. The times carry the structure.","c":["After that","at six thirty","At seven fifteen"]},{"n":54,"a":"sequence","d":"e","t":"A butterfly changes four times. It begins as an egg. Next it becomes a caterpillar. Then it forms a chrysalis. Finally it comes out with wings.","w":"Four stages that must happen in this order. This is a life cycle, told as a sequence.","c":["begins","Next","Then","Finally"]},{"n":55,"a":"sequence","d":"e","t":"To plant a seed, first fill the cup with soil. Then push the seed in with your finger. Next add a little water. Last, put the cup near the window.","w":"Instructions in order. The word first tells you where to begin.","c":["first","Then","Next","Last"]},{"n":56,"a":"sequence","d":"e","t":"The Apollo 11 mission had clear stages. The rocket launched on July 16, 1969. Four days later the lander touched the moon. Then Neil Armstrong stepped out. Three days after that the crew splashed down in the ocean.","w":"One mission told in date order from launch to splashdown.","c":["Four days later","Then","Three days after that"]},{"n":57,"a":"sequence","d":"e","t":"We start reading workshop the same way each day. First we meet on the carpet. Next we watch the mini-lesson. Then we read on our own. At the end we share with a partner.","w":"A daily routine listed in the order the parts happen.","c":["First","Next","Then","At the end"]},{"n":58,"a":"sequence","d":"e","t":"To make dumplings, begin by rolling the dough flat. Next place the filling in the center. Then fold the edges and press them shut. Finally steam them for ten minutes.","w":"A recipe. Each step depends on the one before it.","c":["begin by","Next","Then","Finally"]},{"n":59,"a":"sequence","d":"e","t":"Our school day follows a schedule. Homeroom starts at eight. Math is at nine. Lunch is at eleven forty. School ends at three fifteen.","w":"A day organized by clock time, listed from earliest to latest.","c":["at eight","at nine","at eleven forty","at three fifteen"]},{"n":60,"a":"sequence","d":"m","t":"The Great Wall was not built all at once. Separate states built walls of earth before 221 BCE. The first emperor joined some of them together. Centuries later, the Ming dynasty rebuilt long sections in stone and brick, which is what most visitors see today.","w":"One structure told across centuries, moving forward from the earliest walls to the ones standing now."},{"n":61,"a":"sequence","d":"m","t":"The Titanic sank over about two hours and forty minutes. The ship struck the iceberg just before midnight on April 14, 1912. Water filled the front compartments one after another. Lifeboats were lowered through the early morning hours. The ship went under at about twenty past two.","w":"One night told by the clock, from the first impact to the final moment."},{"n":62,"a":"sequence","d":"m","t":"Archaeologists uncovered Pompeii step by step. Diggers found the first walls in 1748. Later teams cleared streets and houses. In the 1860s, Giuseppe Fiorelli began pouring plaster into hollow spaces in the ash. Excavation continues in some blocks today.","w":"A long dig told in date order, from 1748 to the present."},{"n":63,"a":"sequence","d":"m","t":"The Tham Luang rescue followed a careful order. The team entered the cave on June 23, 2018. Rain flooded the passages behind them. British divers found the group nine days later. Then rescuers practiced with local children. Only after that did they bring the boys out over three days.","w":"The rescue is told day by day. The phrase only after that shows the order could not be changed."},{"n":64,"a":"sequence","d":"m","t":"Water moves through the same cycle again and again. The sun heats the ocean and water evaporates. The vapor rises and cools into clouds. Rain or snow falls back to the ground. Rivers carry the water to the sea, and the cycle begins again.","w":"A cycle is still a sequence. Each stage follows the one before and returns to the start."},{"n":65,"a":"sequence","d":"m","t":"The Terracotta Army was found in stages. Farmers digging a well in 1974 struck pieces of clay. Archaeologists arrived and opened a test trench. Over the next years they mapped three large pits. Work to repair the broken figures is still going on.","w":"A discovery told from the first accident to the work happening now."},{"n":66,"a":"sequence","d":"m","t":"Building a bridge takes years of ordered work. Engineers survey the ground first. Next, workers sink foundations into the riverbed. Then towers rise from those foundations. Cables go on after the towers, and the road deck is hung from the cables last.","w":"Construction steps that cannot be reordered. Cables cannot come before towers."},{"n":67,"a":"sequence","d":"m","t":"The Berlin Wall came down over several months. Protests grew across East Germany through the autumn of 1989. On November 9, an official announced that crossings would open. Crowds gathered at the gates that night. Sections of the wall were taken apart in the weeks that followed.","w":"One event told across a season, moving forward from protests to demolition."},{"n":68,"a":"sequence","d":"h","t":"The 1918 influenza pandemic moved in three waves. A mild wave appeared in the spring of 1918. A far more serious wave followed in the autumn, because troop movements carried the virus between continents. A third wave arrived in early 1919 before the pandemic faded.","w":"The word because appears once, but the paragraph is built on three waves in time order. Remove the reason and the order still stands.","x":"cause"},{"n":69,"a":"sequence","d":"h","t":"Krakatoa did not explode without warning. Small eruptions began in May 1883. Activity grew louder through June and July. On August 26 the eruptions became continuous, and on the morning of August 27 the largest explosion destroyed most of the island.","w":"This reads like a build-up to a cause, but the writer is tracking months in order to show the warning signs.","x":"cause"},{"n":70,"a":"sequence","d":"h","t":"The Silk Road did not carry goods in one trip. A trader in Chang'an sold silk to a merchant heading west. That merchant sold it again at an oasis market. Another trader carried it across Persia. By the time the silk reached Rome, it had changed hands many times.","w":"One journey told as a chain of handoffs, each one after the last."},{"n":71,"a":"sequence","d":"h","t":"Shackleton's crew lost their ship to the ice in 1915, and what they did next is told in order. They camped on drifting ice for months. When the ice broke apart, they rowed to Elephant Island. Shackleton then sailed a small boat for sixteen days to reach South Georgia. He returned for the rest of the crew four months later.","w":"There is trouble and there is survival, but the paragraph is organized by what happened next, not by a problem matched to a fix.","x":"problem"},{"n":72,"a":"sequence","d":"h","t":"The Grand Canal was extended over more than a thousand years. Early sections were dug in the fifth century BCE. The Sui dynasty joined long stretches into one route around 600 CE. Later dynasties repaired and rerouted parts of it. A section still carries barges today.","w":"One waterway told across dynasties, from the earliest digging to its use today."},{"n":73,"a":"sequence","d":"h","t":"Reaching a vaccine takes an ordered path. Scientists first test the idea in a laboratory. Next, small trials check that the vaccine is safe. Then larger trials check that it works. Only after regulators review all the results does production begin.","w":"A process with required order. Larger trials cannot come before small ones."},{"n":74,"a":"sequence","d":"h","t":"The Great Smog settled on London in a fixed order. On December 5, 1952, cold air trapped smoke near the ground. By December 6, drivers could not see the front of their own cars. On December 7 and 8, buses stopped running. On December 9, wind finally cleared the air.","w":"The details are vivid, but every one of them is tied to a date. The paragraph is organized day by day.","x":"description"},{"n":75,"a":"sequence","d":"h","t":"The Wright brothers reached powered flight in stages. They flew kites in 1899 to test their control ideas. They built gliders and flew them at Kitty Hawk for three seasons. Only after they built their own wind tunnel and corrected their wing data did they attach an engine and fly on December 17, 1903.","w":"Kites, gliders, and the powered plane are not being compared. They are the ordered stages the brothers worked through.","x":"compare"},{"n":76,"a":"problem","d":"e","t":"Our classroom was too noisy during reading time. We made a rule to use quiet voices after the timer starts. Now everyone can hear their own thinking.","w":"A difficulty is named, then the fix, then the result of the fix.","c":["too noisy","made a rule","Now"]},{"n":77,"a":"problem","d":"e","t":"Too many students crowded the door at dismissal. The teacher started calling one table at a time. The line moves faster now.","w":"Problem first, then what someone did about it, then what improved.","c":["crowded","started calling","faster"]},{"n":78,"a":"problem","d":"e","t":"My bike tire kept going flat. I found a small nail in the rubber and patched the hole. The tire holds air again.","w":"Something was wrong, someone found the reason and fixed it.","c":["kept going flat","patched"]},{"n":79,"a":"problem","d":"e","t":"Books were disappearing from the class library. We added a sign-out card for each book. Almost every book has come back.","w":"A loss is named, a system is put in place, the loss stops.","c":["disappearing","added a sign-out card"]},{"n":80,"a":"problem","d":"e","t":"The playground had no shade in September. The school put up two large umbrellas near the benches. Students can now sit out of the sun.","w":"A missing thing is the problem. Adding it is the solution.","c":["no shade","put up"]},{"n":81,"a":"problem","d":"e","t":"Students were losing their pencils every day. Each table got a labeled cup to hold pencils. Fewer pencils go missing now.","w":"A daily annoyance and the small change that reduced it.","c":["losing","got a labeled cup"]},{"n":82,"a":"problem","d":"e","t":"Rain was making the school entrance slippery. The custodian put down a long mat inside the door. Nobody has slipped since.","w":"A hazard is named, then removed by one action.","c":["slippery","put down a long mat"]},{"n":83,"a":"problem","d":"e","t":"Our group could not agree on a topic for the poster. We wrote every idea on a slip and voted. We finished the poster on time.","w":"A disagreement is the problem. The voting method is the solution.","c":["could not agree","wrote every idea","voted"]},{"n":84,"a":"problem","d":"e","t":"Water bottles were spilling inside backpacks. The class decided to keep bottles in the side pocket instead. Fewer papers get wet.","w":"A problem with a simple change in where things are stored.","c":["spilling","decided to keep"]},{"n":85,"a":"problem","d":"m","t":"Cholera spread through London in 1854 and nobody knew why. Doctor John Snow mapped every case and noticed they circled one water pump on Broad Street. Officials removed the pump handle, and new cases stopped appearing in that neighborhood.","w":"An outbreak is the problem. Mapping the cases and removing the handle is the solution that worked."},{"n":86,"a":"problem","d":"m","t":"Ships crossing between the Atlantic and the Pacific had to sail all the way around South America. Engineers cut a canal across Panama and built locks to lift ships over the high ground. The journey became thousands of kilometers shorter.","w":"A long, costly route is the problem. The canal is what people built to solve it."},{"n":87,"a":"problem","d":"m","t":"Sailors on long voyages became weak and ill from a disease called scurvy. James Lind tested different foods and found that citrus fruit helped the sick sailors recover. Navies later added lemon juice to shipboard supplies.","w":"An illness is the problem. Testing, discovery, and a change in supplies form the solution."},{"n":88,"a":"problem","d":"m","t":"London's air was dangerous to breathe after the smog of 1952. Parliament passed the Clean Air Act in 1956, which limited coal smoke in cities and created smokeless zones. The worst fogs did not return.","w":"Dangerous air is the problem. A law is the solution, and the result is stated at the end."},{"n":89,"a":"problem","d":"m","t":"Farms in the American plains lost their topsoil to wind in the 1930s. Farmers were taught to plant trees as windbreaks and to plow along the curves of hills instead of straight up and down. The soil began to stay in place.","w":"Lost soil is the problem. Two farming changes are the solution."},{"n":90,"a":"problem","d":"m","t":"The ozone layer above Earth was thinning because of chemicals used in spray cans and refrigerators. Countries signed the Montreal Protocol in 1987 and agreed to stop making those chemicals. The ozone layer has slowly been repairing itself since.","w":"The word because names a cause, but the paragraph is built around the agreement that fixed the problem."},{"n":91,"a":"problem","d":"m","t":"Giant panda habitat had been broken into small pieces, leaving groups of pandas separated from each other. China created reserves and planted bamboo corridors to connect them. Panda numbers rose enough for the species to be moved off the endangered list in 2016.","w":"Separated habitat is the problem. Reserves and corridors are the solution, and the recovery is the result."},{"n":92,"a":"problem","d":"m","t":"Shanghai's roads could not hold the number of people traveling each day. The city began building a metro system in 1993 and kept extending the lines. Millions of trips each day now happen underground instead of on the street.","w":"Crowded roads are the problem. The metro is the solution the city built."},{"n":93,"a":"problem","d":"h","t":"Rescuers at Tham Luang faced a problem with no good answer. The boys could not swim, and the flooded passages were too narrow to walk through. Because waiting for the monsoon to end could take months, the team chose a plan that had never been tried before. Each boy was given medicine to keep him calm and was carried out by two divers.","w":"The word because explains one detail, but the paragraph is built as a difficulty followed by the plan that answered it.","x":"cause"},{"n":94,"a":"problem","d":"h","t":"The bridge over the Firth of Forth kept rusting in the salt air. Crews painted one end, worked slowly to the other, and by the time they finished, the first end needed paint again. In 2011 engineers applied a new coating designed to last twenty-five years, and the endless painting stopped.","w":"There are steps in order, but they exist to show why the old approach failed. The new coating is the solution.","x":"sequence"},{"n":95,"a":"problem","d":"h","t":"Cities are several degrees hotter than the countryside around them because dark roofs and roads absorb sunlight. Some cities now require light-colored roofs and plant trees along streets. Measurements show these blocks stay cooler on summer afternoons.","w":"A cause is given in the first line, but the paragraph moves on to what cities are doing about the heat."},{"n":96,"a":"problem","d":"h","t":"Venice floods more often than it once did. Older sea walls could not hold back the highest tides, and pumping alone was not enough. The city built a row of gates on the seabed that rise only when a high tide is forecast. The gates were used for the first time in 2020 and kept the square dry.","w":"Old methods and new ones both appear, but they are not being compared. The failed methods set up the solution.","x":"compare"},{"n":97,"a":"problem","d":"h","t":"Plastic waste collects in the ocean, and much of it is broken into pieces too small to scoop up. Some companies now design containers that dissolve in water, and some ports pay fishing crews for plastic they bring back to shore. No single answer removes what is already there.","w":"A solution does not have to work completely. Several partial attempts are named, which still makes this problem and solution."},{"n":98,"a":"problem","d":"h","t":"The Aral Sea was once one of the largest lakes in the world. Rivers that fed it were sent to water cotton fields, and the lake shrank until fishing boats sat on dry sand. Kazakhstan built a dam in 2005 to hold water in the northern section, and fish have returned to that part of the lake.","w":"The image of boats on sand is memorable, but the paragraph names a loss and then names the dam that reversed part of it.","x":"description"},{"n":99,"a":"problem","d":"h","t":"Hospitals in the 1800s lost many patients to infections after surgery. Joseph Lister began cleaning instruments and wounds with carbolic acid. Deaths after operations in his ward dropped sharply, and other hospitals copied the practice.","w":"A medical problem, one doctor's method, and the measured improvement that followed."},{"n":100,"a":"problem","d":"h","t":"Because so many people were arriving in New York by ship, the harbor could not check them all. The government opened a large station on Ellis Island in 1892 where arrivals were recorded and examined in one place. The system handled thousands of people a day.","w":"It opens with because, but the sentence names a problem. What follows is the station built to answer it.","x":"cause"},{"n":101,"a":"description","d":"e","t":"The Colosseum is a huge oval building in the center of Rome. Its outer wall has three rows of arches. Inside, stone seats rise steeply toward the top, and under the floor there are narrow tunnels.","w":"One building is pictured for you: its shape, its walls, and what sits inside and below.","c":["huge oval","three rows of arches","Inside","under the floor"]},{"n":102,"a":"description","d":"e","t":"Our classroom has four windows on the east side. The reading corner sits under the windows with two green cushions. A tall bookshelf divides the corner from the tables.","w":"One room, described by where each part sits in the space.","c":["four windows","under the windows","divides"]},{"n":103,"a":"description","d":"e","t":"A giant panda has thick black and white fur. Its ears, eye patches, shoulders, and legs are black. The rest of its body is white, and it has an extra wrist bone that works like a thumb.","w":"One animal, described part by part. Nothing happens and nothing is compared.","c":["thick black and white fur","are black","is white"]},{"n":104,"a":"description","d":"e","t":"The Shanghai metro map is covered in colored lines. Each line has its own color and number. Stations where lines meet are marked with white circles.","w":"One object is pictured through its colors and markings.","c":["colored lines","own color","marked with white circles"]},{"n":105,"a":"description","d":"e","t":"Mount Vesuvius rises above the Bay of Naples. Its top is a wide bowl with steep gray sides. Vineyards and small towns cover the lower slopes.","w":"One mountain, described from the top downward. This is a portrait, not a story.","c":["rises above","wide bowl","steep gray sides","cover the lower slopes"]},{"n":106,"a":"description","d":"e","t":"A soccer field is a long green rectangle. A white line runs across the middle, and a circle sits in the center. Goals with nets stand at each end.","w":"One place, described by shape and by where its markings sit.","c":["long green rectangle","across the middle","at each end"]},{"n":107,"a":"description","d":"e","t":"The Terracotta Army fills three large pits. The soldiers stand in rows facing east. Each face is different, and traces of paint still cling to some of the figures.","w":"One site, described by arrangement and detail. No cause, no order, no comparison.","c":["three large pits","in rows","Each face is different"]},{"n":108,"a":"description","d":"e","t":"Our school library has low shelves along the walls. Beanbag chairs sit in the corners. The checkout desk faces the door, and a map of the world hangs above it.","w":"One room mapped out by where things are placed.","c":["along the walls","in the corners","faces the door","above it"]},{"n":109,"a":"description","d":"e","t":"A blue whale is the largest animal on Earth. It can reach thirty meters long. Its tongue alone weighs about as much as an elephant, and its heart is the size of a small car.","w":"One animal, described through size. The elephant and the car are measurements, not a comparison of two subjects.","c":["largest animal","thirty meters long","weighs about","size of a small car"]},{"n":110,"a":"description","d":"m","t":"Pompeii today is a city of open streets and roofless rooms. Deep grooves from cart wheels are worn into the stone roads. Painted walls still show red panels and garden scenes, and stepping stones cross the streets at intervals.","w":"One place as it appears now. Every sentence adds another detail to the same picture."},{"n":111,"a":"description","d":"m","t":"A trench on the Western Front was about two meters deep and cut in a zigzag pattern. Wooden boards lay on the muddy floor. Sandbags lined the top edge, and small shelters were carved into the side walls.","w":"One structure described from floor to top edge. It tells you what a trench was like, not what happened in one."},{"n":112,"a":"description","d":"m","t":"The Great Wall is not one smooth wall. In some places it is packed earth two meters high. In others it is faced with gray brick, wide enough for five people to walk side by side, with square watchtowers every few hundred meters.","w":"One structure described through its variety. In some places and in others are location words, not comparison of two subjects."},{"n":113,"a":"description","d":"m","t":"The Tham Luang cave system runs about ten kilometers into a mountain in northern Thailand. Some passages are tall enough to walk through. Others narrow to gaps barely wider than a person, and the floor rises and falls between chambers.","w":"One cave, described by its shape and its passages. No rescue and no events appear."},{"n":114,"a":"description","d":"m","t":"A monsoon afternoon in Shanghai has a particular feel. The sky turns a flat gray-white, the air becomes heavy and still, and then rain falls hard enough to bounce off the pavement.","w":"One kind of afternoon, built from what you would see and feel."},{"n":115,"a":"description","d":"m","t":"The Rosetta Stone is a slab of dark gray rock about the height of a child. Three different scripts are carved across its face in bands. The top band is damaged, the middle is complete, and Greek letters fill the bottom.","w":"One object described from top to bottom. The three bands are parts of one thing, not three subjects being compared."},{"n":116,"a":"description","d":"m","t":"The International Space Station is about as long as a soccer field. Long solar panels stretch from both sides. Inside, the modules are narrow tubes lined with equipment, with handrails on every surface.","w":"One structure, described from outside to inside."},{"n":117,"a":"description","d":"m","t":"The Grand Canal near Suzhou is lined with stone banks and low bridges. Barges loaded with sand and coal move slowly along it. Houses back directly onto the water, with steps leading down to the surface.","w":"One stretch of waterway, pictured in detail. The barges are part of the scene, not a sequence of events."},{"n":118,"a":"description","d":"h","t":"Venice is built on more than one hundred small islands. Canals take the place of roads, and boats deliver everything from vegetables to furniture. Narrow walkways connect the islands, and over four hundred bridges cross the water. The buildings rest on wooden posts driven into the mud below.","w":"Canals taking the place of roads sounds like a comparison, but there is only one city here. Everything adds to a single portrait.","x":"compare"},{"n":119,"a":"description","d":"h","t":"A visitor entering the Forbidden City passes through a series of gates. Beyond the first gate is a wide stone courtyard. Beyond the second stand three great halls on a raised marble platform. Behind those lie smaller courtyards, gardens, and living quarters.","w":"First and second mark places, not moments. Nothing happens over time. The paragraph moves you through a space to describe it.","x":"sequence"},{"n":120,"a":"description","d":"h","t":"The Antarctic ice sheet covers almost the whole continent. In places the ice is more than four kilometers thick. Mountains poke through it in dark ridges, and near the coast the ice ends in cliffs that drop straight into the sea.","w":"One landscape, described by thickness, features, and edges."},{"n":121,"a":"description","d":"h","t":"The Hindenburg was the largest aircraft ever flown. It measured 245 meters from nose to tail. Passengers walked on carpeted floors, ate in a dining room with windows along one wall, and slept in small cabins. The frame was made of aluminum, the covering was fabric, and the whole ship was lifted by hydrogen.","w":"Knowing what happened to the Hindenburg makes you look for a cause, but this paragraph only shows you what the aircraft was like.","x":"cause"},{"n":122,"a":"description","d":"h","t":"A typical Shanghai lane house stands two or three floors high with gray brick walls. A stone gateway frames the front door. Inside, a small courtyard opens onto a main room, and steep wooden stairs lead to the bedrooms above.","w":"One kind of house, described from the street inward and then upward."},{"n":123,"a":"description","d":"h","t":"The Dust Bowl sky in 1935 turned brown at midday. Dust drifted against fences like snow and worked its way through window frames and under doors. Cattle stood with grit in their eyes, and families hung wet sheets over the windows.","w":"The wet sheets look like a solution, but they are one more detail in the picture. Nothing is fixed and no plan is described.","x":"problem"},{"n":124,"a":"description","d":"h","t":"The Amazon rainforest has layers. The tallest trees break through the top at fifty meters. Below them a thick canopy blocks most of the light. The forest floor stays dim and damp, covered in fallen leaves that rot within weeks.","w":"One forest described from the top layer down to the floor."},{"n":125,"a":"description","d":"h","t":"A hurricane seen from above is a spiral of white cloud hundreds of kilometers wide. Bands of storm cloud curve toward the center. At the middle is the eye, a clear circle of calm air, ringed by the tallest clouds in the storm.","w":"Storms usually appear in cause and effect writing, but this paragraph only tells you what a hurricane looks like.","x":"cause"}];
+const MISS={"cause": {"compare": "Watch out for the word <b>because</b>. It can sit inside a paragraph whose real job is holding two things side by side. Count the subjects. If the writer keeps switching back and forth between two of them, the structure is comparison.", "sequence": "Sequence tells you <b>what happened next</b>. Cause and effect tells you <b>why it happened</b>. Try removing every reason from the paragraph. If a clear list of steps in order is still standing, it was sequence.", "problem": "Every problem has causes, so this is a fair mistake. The difference is the ending. Problem and solution names something that was <b>tried, built, changed, or fixed</b>. Look for the fix. It is there in this card.", "description": "Description paints a picture: what something looks like, what it is made of, where its parts sit. If the paragraph never tells you <b>why</b> anything happened, it is description."}, "compare": {"cause": "Comparison needs <b>two subjects</b> held side by side. Read again and count them. If there is only one event and the writer is explaining why it happened, the structure is cause and effect.", "sequence": "<b>Before</b> and <b>after</b> can sound like comparison, but here they mark time. If the paragraph moves through stages of one event in order, it is sequence.", "problem": "Ask what the writer wants you to notice. Comparison wants you to see likeness and difference. Problem and solution wants you to see something wrong and <b>what people did about it</b>.", "description": "Comparison needs at least two subjects. If the paragraph stays with <b>one</b> subject and lists its parts, colors, sizes, or spaces, it is description."}, "sequence": {"cause": "Order words such as <b>first</b>, <b>then</b>, and <b>next</b> show up inside cause and effect writing all the time. The question is what the writer is doing with the order. If each step is given as the <b>reason</b> the next one happened, it is cause and effect.", "compare": "Dates and time words can appear inside a comparison. If the paragraph moves <b>back and forth between two subjects</b>, it is comparison, even when each subject has a date attached to it.", "problem": "Solutions usually arrive after problems, so these texts move forward in time and feel like sequence. Look for the pairing: something wrong, then the fix. That pairing wins.", "description": "Description can walk you through a <b>space</b>, through a gate, past a courtyard, into a hall, with no time passing at all. If nothing is happening and things are only being seen, it is description."}, "problem": {"cause": "A problem and solution text must contain a <b>solution</b>: something someone tried, built, changed, or decided. Nobody in this card does anything about the situation. The writer only explains how it came about.", "compare": "Check how many subjects the paragraph handles. If it sets <b>two</b> of them beside each other and points out likeness and difference, it is comparison, even when both of them face difficulties.", "sequence": "Some texts describe hard events in order without ever naming a fix. If you can number the parts as steps in time and no solution is offered, the structure is sequence.", "description": "Description can include difficult details without offering a fix. If the paragraph is showing you what a place or a thing was <b>like</b>, it is description."}, "description": {"cause": "Descriptive details often sit <b>inside</b> cause and effect writing. Ask what the paragraph is for. If it exists to explain why something happened, the details are only support, and the structure is cause and effect.", "compare": "Both structures are full of detail. The difference is the number of subjects. <b>Two</b> subjects held side by side means comparison.", "sequence": "If the details arrive in a fixed order that must not be changed, and the paragraph is telling you what happened <b>when</b>, the structure is sequence.", "problem": "If the paragraph names something that went wrong and then names <b>what people did about it</b>, the structure is problem and solution, no matter how much detail the writing carries."}};
+const META={"cause": {"nm": "Cause and Effect", "em": "⚡", "co": "#FF8A4C", "sh": "Why something happened", "cl": "because · so · as a result · this led to"}, "compare": {"nm": "Compare and Contrast", "em": "⚖️", "co": "#5BC8F5", "sh": "How two things are alike and different", "cl": "both · but · however · unlike · while"}, "sequence": {"nm": "Sequence", "em": "🔢", "co": "#FFD43B", "sh": "What happened, in order", "cl": "first · next · then · finally · dates"}, "problem": {"nm": "Problem and Solution", "em": "🛠️", "co": "#B69CFF", "sh": "Something wrong, and what was done", "cl": "problem · solved · fixed · so they built"}, "description": {"nm": "Description", "em": "🔍", "co": "#7BE495", "sh": "What something is like", "cl": "has · looks like · is made of · above · beside"}};
+(function(){
+"use strict";
+var KEYS=["cause","compare","sequence","problem","description"];
+var $=function(id){return document.getElementById(id);};
+var esc=function(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");};
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+/* =======================================================================
+   GOOGLE SHEETS LOGGING
+   Paste the Apps Script Web App URL between the quotes below.
+   It looks like: https://script.google.com/macros/s/AKfycb....../exec
+   Leave it empty and the game still works, it just does not log anything.
+   ======================================================================= */
+var SHEETS_URL = "https://script.google.com/macros/s/AKfycbxzGtffQqQ-W4nmdPtZQAus_Bqb9femzF3cbulQ4GsN2iJNEo-Y_s1w-V_iuhNoSgeSPA/exec";
+/* ===================================================================== */
+
+var CLASSES=["5A","5B","5C","5D","5E","5F"];
+var MODENAME={e:"Easy Mode 🌱",m:"Medium Mode 🔥",h:"Hard Mode 💀"};
+var MODEPLAIN={e:"Easy",m:"Medium",h:"Hard"};
+var state={mode:null,name:"",cls:"",round:[],idx:0,answers:[],started:0,rows:[]};
+
+function send(payload){
+  payload.name=state.name; payload.cls=state.cls; payload.mode=MODEPLAIN[state.mode];
+  state.rows.push(payload);
+  if(!SHEETS_URL) return;
+  try{
+    fetch(SHEETS_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify(payload)}).catch(function(){});
+  }catch(err){}
+}
+
+/* ---------- structure key ---------- */
+(function(){
+  var h="";
+  KEYS.forEach(function(k){var m=META[k];
+    h+='<div class="keycell" style="background:'+m.co+'"><div class="kn">'+m.em+' '+m.nm+'</div><div>'+m.sh+'</div><div class="kc">Clue words: '+m.cl+'</div></div>';});
+  $("keygrid").innerHTML=h;
+})();
+$("helpBtn").onclick=function(){$("help").classList.add("on");};
+$("closeHelp").onclick=function(){$("help").classList.remove("on");};
+$("help").onclick=function(e){if(e.target===this)this.classList.remove("on");};
+
+/* ---------- class buttons ---------- */
+$("classRow").innerHTML=CLASSES.map(function(c){
+  return '<button class="classbtn" data-c="'+c+'">'+c+'</button>';}).join("");
+Array.prototype.forEach.call(document.querySelectorAll(".classbtn"),function(b){
+  b.onclick=function(){
+    Array.prototype.forEach.call(document.querySelectorAll(".classbtn"),function(x){x.classList.remove("sel");});
+    b.classList.add("sel"); state.cls=b.getAttribute("data-c"); clearWarn();
+  };
+});
+$("nameIn").oninput=clearWarn;
+function clearWarn(){ $("nameWarn").classList.add("hide"); }
+function warn(msg){ var w=$("nameWarn"); w.textContent=msg; w.classList.remove("hide"); }
+$("logState").innerHTML = SHEETS_URL
+  ? "\u2705 Results are being sent to your teacher\u2019s class sheet."
+  : "\u2139\ufe0f Class sheet logging is switched off. You can still download your results at the end.";
+
+/* ---------- mode select ---------- */
+Array.prototype.forEach.call(document.querySelectorAll(".mode"),function(b){
+  b.onclick=function(){
+    Array.prototype.forEach.call(document.querySelectorAll(".mode"),function(x){x.classList.remove("sel");});
+    b.classList.add("sel");
+    state.mode=b.getAttribute("data-m");
+    clearWarn();
+    $("startBtn").textContent="▶ Start "+MODENAME[state.mode];
+  };
+});
+$("startBtn").onclick=function(){
+  var nm=$("nameIn").value.replace(/\s+/g," ").trim();
+  if(nm.length<2){ warn("Please type your name before you start."); $("nameIn").focus(); return; }
+  if(!state.cls){ warn("Please tap your class before you start."); return; }
+  if(!state.mode){ warn("Please choose a mode before you start."); return; }
+  state.name=nm;
+  startRound();
+};
+$("quitBtn").onclick=function(){ show("scStart"); };
+$("menuBtn").onclick=function(){ show("scStart"); };
+$("againBtn").onclick=function(){ startRound(); };
+$("csvBtn").onclick=function(){
+  var cols=["event","name","cls","mode","cardNo","cardId","correct","answer","result","trap",
+            "running","total","score","accuracy","cause","compare","sequence","problem",
+            "description","weakest","confusion","seconds","passage"];
+  var q=function(v){ v=(v===undefined||v===null)?"":String(v); return '"'+v.replace(/"/g,'""')+'"'; };
+  var lines=[cols.join(",")];
+  state.rows.forEach(function(r){ lines.push(cols.map(function(c){return q(r[c]);}).join(",")); });
+  var blob=new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8;"});
+  var url=URL.createObjectURL(blob), link=document.createElement("a");
+  link.href=url;
+  link.download="TextStructureSort_"+state.cls+"_"+state.name.replace(/[^A-Za-z0-9]+/g,"-")+".csv";
+  document.body.appendChild(link); link.click();
+  setTimeout(function(){ document.body.removeChild(link); URL.revokeObjectURL(url); },600);
+};
+
+function show(id){
+  if(id==="scStart" && state.name){
+    $("nameIn").value=state.name;
+    Array.prototype.forEach.call(document.querySelectorAll(".classbtn"),function(x){
+      x.classList.toggle("sel", x.getAttribute("data-c")===state.cls); });
+  }
+  ["scStart","scPlay","scReview"].forEach(function(s){$(s).classList.toggle("hide",s!==id);});
+  $("quitBtn").classList.toggle("hide",id==="scStart");
+  $("modeTag").classList.toggle("hide",id==="scStart");
+  window.scrollTo(0,0);
+}
+
+/* ---------- build a round: 3 cards per structure, matching difficulty ---------- */
+function startRound(){
+  var picked=[];
+  KEYS.forEach(function(k){
+    var pool=DECK.filter(function(c){return c.a===k && c.d===state.mode;});
+    picked=picked.concat(shuffle(pool).slice(0,3));
+  });
+  state.round=shuffle(picked);
+  state.idx=0; state.answers=[]; state.rows=[]; state.started=Date.now();
+  $("modeTag").innerHTML='<span class="whoami">'+esc(state.name)+' · '+state.cls+'</span> &nbsp; '+MODENAME[state.mode];
+  show("scPlay");
+  renderCard();
+}
+
+function highlight(card){
+  var t=esc(card.t);
+  if(state.mode==="e" && card.c){
+    card.c.forEach(function(w){
+      var safe=esc(w).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+      t=t.replace(new RegExp("(^|[^>])("+safe+")","g"),"$1<mark>$2</mark>");
+    });
+  }
+  return t;
+}
+
+function renderCard(){
+  var c=state.round[state.idx];
+  var p="";
+  for(var i=0;i<state.round.length;i++){
+    p+='<div class="pdot '+(i<state.idx?"done":(i===state.idx?"now":""))+'"></div>';
+  }
+  $("pbar").innerHTML=p;
+  $("cardNum").textContent=(state.idx+1<10?"0":"")+(state.idx+1);
+  $("cardLbl").textContent="Card "+(state.idx+1)+" of "+state.round.length;
+  $("passage").innerHTML=highlight(c);
+
+  var opts;
+  if(state.mode==="e"){
+    var others=shuffle(KEYS.filter(function(k){return k!==c.a;})).slice(0,2);
+    opts=shuffle([c.a].concat(others));
+  } else { opts=KEYS.slice(); }
+
+  var bins=$("bins");
+  bins.className="bins "+(opts.length===3?"three":"five");
+  bins.innerHTML=opts.map(function(k){var m=META[k];
+    return '<button class="bin" data-k="'+k+'"><span class="bh" style="background:'+m.co+'"><span>'+m.em+'</span><span>'+m.nm+'</span></span><span class="bs">'+m.sh+'</span></button>';
+  }).join("");
+  Array.prototype.forEach.call(bins.querySelectorAll(".bin"),function(b){
+    b.onclick=function(){ choose(b.getAttribute("data-k")); };
+    b.addEventListener("dragover",function(e){e.preventDefault();b.classList.add("drop");});
+    b.addEventListener("dragleave",function(){b.classList.remove("drop");});
+    b.addEventListener("drop",function(e){e.preventDefault();b.classList.remove("drop");choose(b.getAttribute("data-k"));});
+  });
+
+  var stage=document.querySelector(".bigcard");
+  stage.setAttribute("draggable","true");
+  stage.ondragstart=function(e){e.dataTransfer.setData("text/plain","card");stage.classList.add("dragging");};
+  stage.ondragend=function(){stage.classList.remove("dragging");};
+
+  $("hintrow").innerHTML = state.mode==="e"
+    ? "🔦 Yellow words are clue words. They point toward one structure, but read the whole passage before you decide."
+    : (state.mode==="h" ? "🕳️ Careful. Some cards in this round use a clue word that points the wrong way." : "🧭 No highlighting in this mode. Find the clue words yourself.");
+}
+
+function choose(k){
+  var c=state.round[state.idx], ok=(k===c.a);
+  state.answers.push({card:c,pick:k});
+  var running=state.answers.filter(function(x){return x.pick===x.card.a;}).length;
+  send({event:"Answer", cardNo:state.idx+1, cardId:c.n,
+        correct:META[c.a].nm, answer:META[k].nm, result:ok?"Correct":"Wrong",
+        trap:c.x?META[c.x].nm:"", running:running, total:state.round.length,
+        passage:c.t});
+  state.idx++;
+  if(state.idx>=state.round.length){ renderReview(); } else { renderCard(); }
+}
+
+/* ---------- review ---------- */
+function renderReview(){
+  var right=state.answers.filter(function(a){return a.pick===a.card.a;}).length;
+  var tot=state.answers.length;
+  $("scoreBig").textContent=right+"/"+tot;
+  $("scoreMode").textContent=MODENAME[state.mode]+" · "+Math.round(right/tot*100)+"% correct";
+
+  var per={},confusion={};
+  KEYS.forEach(function(k){per[k]={r:0,t:0};});
+  state.answers.forEach(function(a){
+    per[a.card.a].t++;
+    if(a.pick===a.card.a){per[a.card.a].r++;}
+    else{var key=a.pick+">"+a.card.a;confusion[key]=(confusion[key]||0)+1;}
+  });
+  $("bars").innerHTML=KEYS.map(function(k){var m=META[k],p=per[k];
+    var pct=p.t?Math.round(p.r/p.t*100):0;
+    return '<div class="barrow"><div>'+m.em+' '+m.nm+'</div><div class="track"><div class="fill" style="width:'+pct+'%;background:'+m.co+'"></div></div><div>'+p.r+'/'+p.t+'</div></div>';
+  }).join("");
+
+  /* next steps */
+  var weakest=null;
+  KEYS.forEach(function(k){ if(per[k].t && (weakest===null || per[k].r/per[k].t < per[weakest].r/per[weakest].t)) weakest=k; });
+  var topPair=null,topN=0;
+  for(var key in confusion){ if(confusion[key]>topN){topN=confusion[key];topPair=key;} }
+  var ns='<h3>🎯 What to work on next time</h3><ul>';
+  if(right===tot){
+    ns+='<li>You placed every card correctly. Move up a mode and see whether the trap cards can catch you.</li>';
+  } else {
+    if(weakest!==null && per[weakest].r<per[weakest].t){
+      ns+='<li>Your hardest structure this round was <b>'+META[weakest].em+' '+META[weakest].nm+'</b> ('+per[weakest].r+' of '+per[weakest].t+' correct). Ask yourself on every card: '+META[weakest].sh.toLowerCase()+'?</li>';
+    }
+    if(topPair && topN>1){
+      var parts=topPair.split(">");
+      ns+='<li>'+topN+' times you put a <b>'+META[parts[1]].nm+'</b> card into the <b>'+META[parts[0]].nm+'</b> bin. Read the note on those cards below. That one pair is worth more of your attention than anything else on this page.</li>';
+    }
+    ns+='<li>Before you choose, say the passage\'s job out loud in one sentence: <i>"This paragraph is telling me ___."</i> Choose the bin after that sentence, not before it.</li>';
+  }
+  ns+='</ul>';
+  $("nextsteps").innerHTML=ns;
+
+  var conf="";
+  if(topPair){ var pp=topPair.split(">"); conf=META[pp[1]].nm+" put in "+META[pp[0]].nm+" ("+topN+"x)"; }
+  send({event:"FINAL", score:right, total:tot, accuracy:Math.round(right/tot*100),
+        cause:per.cause.r+"/"+per.cause.t, compare:per.compare.r+"/"+per.compare.t,
+        sequence:per.sequence.r+"/"+per.sequence.t, problem:per.problem.r+"/"+per.problem.t,
+        description:per.description.r+"/"+per.description.t,
+        weakest:(weakest&&per[weakest].r<per[weakest].t)?META[weakest].nm:"none",
+        confusion:conf,
+        seconds:Math.round((Date.now()-state.started)/1000)});
+
+  $("reviewList").innerHTML=state.answers.map(function(a,i){
+    var c=a.card,ok=a.pick===c.a,mc=META[c.a],mp=META[a.pick];
+    var h='<div class="rv"><div class="rvh" style="background:'+(ok?"#C9FCAF":"#FFC7B8")+'">'
+      +'<span class="mk">'+(ok?"✅":"❌")+'</span><span>Card '+(i+1)+': '+(ok?"Correct":"Not quite")+'</span></div><div class="bd">'
+      +'<div class="passage">'+esc(c.t)+'</div>'
+      +'<div class="answers">'
+      +'<div class="pill" style="background:'+mp.co+'">'+(ok?"You said ✅":"You said ❌")+'<small>'+mp.em+' '+mp.nm+'</small></div>'
+      +'<div class="pill" style="background:'+mc.co+'">Correct answer<small>'+mc.em+' '+mc.nm+'</small></div>'
+      +'</div>'
+      +'<div class="note"><span class="nh">Why it is '+mc.nm+'</span>'+c.w+'</div>';
+    if(!ok){
+      h+='<div class="note" style="border-left-color:'+mp.co+'"><span class="nh">Why '+mp.nm+' did not fit, and how to catch it next time</span>'+MISS[a.pick][c.a]+'</div>';
+    }
+    if(c.x){
+      h+='<div class="trapflag">🕳️ <b>Trap card.</b> This one was written to pull you toward <b>'+META[c.x].nm+'</b>'+(a.pick===c.x?", and it worked. That is exactly the habit worth breaking.":(ok?". You did not fall for it.":"."))+'</div>';
+    }
+    h+='<div style="margin-top:12px;font-size:14px"><b>'+mc.em+' '+mc.nm+'</b> clue words: <i>'+mc.cl+'</i></div>';
+    return h+'</div></div>';
+  }).join("");
+
+  show("scReview");
+}
+})();
+
+</script>
+</body>
+</html>
