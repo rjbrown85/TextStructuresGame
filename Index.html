@@ -158,6 +158,15 @@ a:focus-visible,button:focus-visible{outline:5px solid #0B4F87;outline-offset:3p
   .barrow{grid-template-columns:130px 1fr 44px;font-size:13px}
   .passage{font-size:19px}
 }
+:root { --paper:#bceaa3; --green:#205723; --card:#fffdf7; --rim:#63805a; --sh:inset 2px 3px 6px #ffffff9c,inset -3px -4px 7px #26492224,0 5px 12px #27472433; --sh-sm:inset 1px 2px 3px #ffffff88,0 3px 6px #27472433; }
+.topbar{border:0;border-radius:0 0 22px 22px;box-shadow:var(--sh-sm)}
+.hero,.block,.step,.mode,.bigcard,.bin,.tabcard,.keycell,.rv,.nextsteps,.scorehead,.panel,.btn,.pill,.pdot{border:2px solid var(--rim);border-radius:18px;box-shadow:var(--sh)}
+.hero{background:var(--card)} .hero p{margin-bottom:0}
+.tabcard,.rv,.track{overflow:hidden}.pdot,.pill,.tab,.bigcard .lbl,.keycell{border-radius:10px}
+.btn:hover,.mode:hover,.bin:hover{transform:translateY(-1px);box-shadow:var(--sh)}
+.btn:active,.mode:active,.bin:active{transform:translateY(1px);box-shadow:inset 1px 2px 5px #25442238}
+.btn.ghost{box-shadow:inset 1px 2px 3px #ffffff26;border-radius:14px}
+#logState{font-size:14px}.mode .cap{background:#205723}
 </style>
 
 </head>
@@ -175,35 +184,9 @@ a:focus-visible,button:focus-visible{outline:5px solid #0B4F87;outline-offset:3p
 
 <!-- ================= START ================= -->
 <section id="scStart">
-  <div class="hero">
-    <h2>🃏 One card at a time</h2>
-    <p style="font-size:19px;margin:0">You will read fifteen short non-fiction passages. For each one, decide <b>how the writer organized the information</b> and drop the card into that bin. You will not be told if you are right until the end. When the round finishes, you get every card back with an explanation.</p>
-  </div>
-
-  <div class="step">
-    <span class="stepnum">1</span>
-    <div class="stepbd">
-      <h3>✍️ Type your name</h3>
-      <p class="sub">Use the name your teacher knows you by, spelled the same way every time.</p>
-      <input id="nameIn" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="First name and last initial">
-      <div class="warn hide" id="nameWarn">Please type your name before you start.</div>
-    </div>
-  </div>
-
-  <div class="step">
-    <span class="stepnum">2</span>
-    <div class="stepbd">
-      <h3>🏫 Choose your class</h3>
-      <p class="sub">Tap your homeroom.</p>
-      <div class="classrow" id="classRow"></div>
-    </div>
-  </div>
-
-  <div class="step">
-    <span class="stepnum">3</span>
-    <div class="stepbd">
-      <h3>🎚️ Choose your mode</h3>
-      <p class="sub">Every mode uses all five structures. What changes is how much help you get.</p>
+  <div class="hero"><h2>Choose a mode</h2><p>Sort 15 passages by text structure. Review your answers at the end.</p></div>
+  <div>
+    <div>
       <div class="modes" id="modeBox">
         <button class="mode" data-m="e">
           <span class="cap">Easy <span>🌱</span></span>
@@ -225,18 +208,14 @@ a:focus-visible,button:focus-visible{outline:5px solid #0B4F87;outline-offset:3p
           <span class="cap">Hard <span>💀</span></span>
           <span class="bd">
             <span class="em">🕳️</span>
-            <b>Trap cards. Clue words lie.</b>
+            <b>Some clue words can point to another structure.</b>
             <ul><li>All <b>5</b> bins on screen</li><li>Dense passages</li><li>Some cards use a clue word that points the <b>wrong</b> way</li></ul>
           </span>
         </button>
       </div>
-      <p style="margin:12px 0 0">💡 <b>About the traps:</b> in hard mode, a card might say <i>because</i> and still not be cause and effect. Read the whole passage and ask what job it is doing before you look at the clue words.</p>
     </div>
   </div>
-
-  <p style="margin-top:20px"><button class="btn big go" id="startBtn">▶ Start the round</button></p>
-  <p style="font-size:15px">This game holds <b>125</b> different cards, twenty-five for each structure. Every round pulls a fresh set, so playing again gives you new passages.</p>
-  <p style="font-size:14px" id="logState"></p>
+  <p id="logState"></p>
 </section>
 
 <!-- ================= PLAY ================= -->
@@ -311,13 +290,12 @@ function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(M
 var SHEETS_URL = "https://script.google.com/macros/s/AKfycbxzGtffQqQ-W4nmdPtZQAus_Bqb9femzF3cbulQ4GsN2iJNEo-Y_s1w-V_iuhNoSgeSPA/exec";
 /* ===================================================================== */
 
-var CLASSES=["5A","5B","5C","5D","5E","5F"];
 var MODENAME={e:"Easy Mode 🌱",m:"Medium Mode 🔥",h:"Hard Mode 💀"};
 var MODEPLAIN={e:"Easy",m:"Medium",h:"Hard"};
-var state={mode:null,name:"",cls:"",round:[],idx:0,answers:[],started:0,rows:[]};
+var state={mode:null,round:[],idx:0,answers:[],started:0,rows:[]};
 
 function send(payload){
-  payload.name=state.name; payload.cls=state.cls; payload.mode=MODEPLAIN[state.mode];
+  payload.mode=MODEPLAIN[state.mode];
   state.rows.push(payload);
   if(!SHEETS_URL) return;
   try{
@@ -337,18 +315,6 @@ $("helpBtn").onclick=function(){$("help").classList.add("on");};
 $("closeHelp").onclick=function(){$("help").classList.remove("on");};
 $("help").onclick=function(e){if(e.target===this)this.classList.remove("on");};
 
-/* ---------- class buttons ---------- */
-$("classRow").innerHTML=CLASSES.map(function(c){
-  return '<button class="classbtn" data-c="'+c+'">'+c+'</button>';}).join("");
-Array.prototype.forEach.call(document.querySelectorAll(".classbtn"),function(b){
-  b.onclick=function(){
-    Array.prototype.forEach.call(document.querySelectorAll(".classbtn"),function(x){x.classList.remove("sel");});
-    b.classList.add("sel"); state.cls=b.getAttribute("data-c"); clearWarn();
-  };
-});
-$("nameIn").oninput=clearWarn;
-function clearWarn(){ $("nameWarn").classList.add("hide"); }
-function warn(msg){ var w=$("nameWarn"); w.textContent=msg; w.classList.remove("hide"); }
 $("logState").innerHTML = SHEETS_URL
   ? "\u2705 Results are being sent to your teacher\u2019s class sheet."
   : "\u2139\ufe0f Class sheet logging is switched off. You can still download your results at the end.";
@@ -356,26 +322,15 @@ $("logState").innerHTML = SHEETS_URL
 /* ---------- mode select ---------- */
 Array.prototype.forEach.call(document.querySelectorAll(".mode"),function(b){
   b.onclick=function(){
-    Array.prototype.forEach.call(document.querySelectorAll(".mode"),function(x){x.classList.remove("sel");});
-    b.classList.add("sel");
     state.mode=b.getAttribute("data-m");
-    clearWarn();
-    $("startBtn").textContent="▶ Start "+MODENAME[state.mode];
+    startRound();
   };
 });
-$("startBtn").onclick=function(){
-  var nm=$("nameIn").value.replace(/\s+/g," ").trim();
-  if(nm.length<2){ warn("Please type your name before you start."); $("nameIn").focus(); return; }
-  if(!state.cls){ warn("Please tap your class before you start."); return; }
-  if(!state.mode){ warn("Please choose a mode before you start."); return; }
-  state.name=nm;
-  startRound();
-};
 $("quitBtn").onclick=function(){ show("scStart"); };
 $("menuBtn").onclick=function(){ show("scStart"); };
 $("againBtn").onclick=function(){ startRound(); };
 $("csvBtn").onclick=function(){
-  var cols=["event","name","cls","mode","cardNo","cardId","correct","answer","result","trap",
+  var cols=["event","mode","cardNo","cardId","correct","answer","result","trap",
             "running","total","score","accuracy","cause","compare","sequence","problem",
             "description","weakest","confusion","seconds","passage"];
   var q=function(v){ v=(v===undefined||v===null)?"":String(v); return '"'+v.replace(/"/g,'""')+'"'; };
@@ -384,17 +339,13 @@ $("csvBtn").onclick=function(){
   var blob=new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8;"});
   var url=URL.createObjectURL(blob), link=document.createElement("a");
   link.href=url;
-  link.download="TextStructureSort_"+state.cls+"_"+state.name.replace(/[^A-Za-z0-9]+/g,"-")+".csv";
+  link.download="TextStructureSort_"+MODEPLAIN[state.mode]+".csv";
   document.body.appendChild(link); link.click();
   setTimeout(function(){ document.body.removeChild(link); URL.revokeObjectURL(url); },600);
 };
 
 function show(id){
-  if(id==="scStart" && state.name){
-    $("nameIn").value=state.name;
-    Array.prototype.forEach.call(document.querySelectorAll(".classbtn"),function(x){
-      x.classList.toggle("sel", x.getAttribute("data-c")===state.cls); });
-  }
+
   ["scStart","scPlay","scReview"].forEach(function(s){$(s).classList.toggle("hide",s!==id);});
   $("quitBtn").classList.toggle("hide",id==="scStart");
   $("modeTag").classList.toggle("hide",id==="scStart");
@@ -410,7 +361,7 @@ function startRound(){
   });
   state.round=shuffle(picked);
   state.idx=0; state.answers=[]; state.rows=[]; state.started=Date.now();
-  $("modeTag").innerHTML='<span class="whoami">'+esc(state.name)+' · '+state.cls+'</span> &nbsp; '+MODENAME[state.mode];
+  $("modeTag").textContent=MODENAME[state.mode];
   show("scPlay");
   renderCard();
 }
